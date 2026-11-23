@@ -1,0 +1,4 @@
+# Line endings: LF in the working tree, every platform.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf

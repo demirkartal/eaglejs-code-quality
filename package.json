@@ -1,0 +1,62 @@
+{
+  "name": "@demirkartal/eaglejs-code-quality",
+  "version": "0.1.0",
+  "description": "Shared TypeScript tsconfig and ESLint flat config for Eagle JS packages (ESLint toolchain injected; TypeScript stays in the consumer)",
+  "type": "module",
+  "license": "MIT",
+  "author": "Cem Demirkartal",
+  "homepage": "https://github.com/demirkartal/eaglejs-code-quality",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/demirkartal/eaglejs-code-quality.git"
+  },
+  "bugs": {
+    "url": "https://github.com/demirkartal/eaglejs-code-quality/issues"
+  },
+  "keywords": [
+    "eslint",
+    "typescript-eslint",
+    "tsconfig",
+    "code-quality",
+    "eaglejs"
+  ],
+  "files": [
+    "bin",
+    "eslint",
+    "tsconfig",
+    "LICENSE",
+    "README.md"
+  ],
+  "bin": {
+    "eslint": "./bin/eslint.mjs"
+  },
+  "exports": {
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./eslint/base": "./eslint/base.mjs",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node -e \"console.log('No unit tests in this package')\"",
+    "check:all": "npm run check && npm run test"
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "eslint": "^10.12.0",
+    "eslint-plugin-tsdoc": "^0.5.4",
+    "globals": "^17.13.0",
+    "typescript-eslint": "^8.71.1"
+  },
+  "peerDependencies": {
+    "typescript": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": false
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

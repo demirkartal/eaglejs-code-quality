@@ -1,0 +1,11 @@
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Cline-local agent files (stay on disk; never committed or published)
+.clineignore
+.clinerules/
+.cline/
+.cursor/
+.cursorignore
