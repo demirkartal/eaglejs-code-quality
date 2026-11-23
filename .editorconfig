@@ -1,0 +1,35 @@
+# demirkartal/editorconfig v1.0
+# Shared by every Demirkartal package; keep this file identical everywhere.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Apache config blocks (.htaccess and vhost snippets) use 4 spaces here —
+# matches the existing .htaccess files and HTML5 Boilerplate server configs.
+[*.htaccess]
+indent_size = 4
+
+# PHP follows PSR-12 / Pint.
+[*.php]
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{json,yml,yaml,neon}]
+indent_style = space
+indent_size = 2
+
+# Generated SVG assets (svgo) carry no trailing newline; adding one rewrites
+# every icon on save.
+[*.svg]
+insert_final_newline = false
+
+[Makefile]
+indent_style = tab
