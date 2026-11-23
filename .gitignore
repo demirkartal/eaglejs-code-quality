@@ -1,7 +1,7 @@
 # demirkartal/gitignore v1.0
 # Keep this file in sync with the other Demirkartal packages.
 
-# Universal defaults (every package) — like `.htaccess`: always present, keep identical.
+# Universal defaults (every package) — keep identical.
 node_modules/
 *.log
 *.swp
