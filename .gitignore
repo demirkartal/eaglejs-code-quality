@@ -4,6 +4,8 @@
 # Universal defaults (every package) — like `.htaccess`: always present, keep identical.
 node_modules/
 *.log
+*.swp
+*~
 .DS_Store
 Thumbs.db
 desktop.ini
