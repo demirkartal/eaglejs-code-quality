@@ -9,7 +9,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 desktop.ini
-/.idea/
 /.vscode/
 .clinerules/
 .clineignore
