@@ -1,11 +1,25 @@
+# demirkartal/gitignore v1.0
+# Keep this file in sync with the other Demirkartal packages.
+
+# Universal defaults (every package) — like `.htaccess`: always present, keep identical.
 node_modules/
-npm-debug.log*
+*.log
 .DS_Store
 Thumbs.db
-
-# Cline-local agent files (stay on disk; never committed or published)
-.clineignore
+desktop.ini
+/.idea/
+/.vscode/
 .clinerules/
+.clineignore
 .cline/
-.cursor/
-.cursorignore
+
+# eaglecss* / eaglejs* (Node) package defaults — keep identical within the family.
+/coverage/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+.eslintcache
+
+# Package-specific
+npm-debug.log*

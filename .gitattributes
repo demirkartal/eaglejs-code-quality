@@ -1,4 +1,12 @@
-# Line endings: LF in the working tree, every platform.
+# demirkartal/gitattributes v1.0
+# LF in the working tree on every platform; Windows scripts keep CRLF.
+
+# Canonical text rules (identical across Demirkartal packages) — keep this block first and identical.
 * text=auto eol=lf
+*.php diff=php
 *.bat text eol=crlf
 *.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Package-specific (dist packaging / exporters)
+# Line endings: LF in the working tree, every platform.
