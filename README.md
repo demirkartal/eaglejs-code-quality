@@ -62,6 +62,17 @@ export default createEagleJsEslintConfig({
 
 Project-specific rules go in `extraConfigs`.
 
+### What the factory already covers
+
+- **Rule split:** `typescript-eslint` `strict` + `stylistic` (type-free) apply to every TS file; the
+  type-checked subset (`strict-type-checked-only` + `stylistic-type-checked-only`) plus `tsdoc/syntax` apply
+  only to `files`. Narrowing `files` never silences the type-free rules.
+- **Ignored by default** (merged with your `ignores`): `**/node_modules/**`, `**/docs/**`, `**/*.min.js`,
+  `**/*.min.mjs`, `**/*.d.ts`, `**/*.d.mts` — declaration emit needs no consumer override.
+- `ecmaVersion` defaults to `2020`, matching `tsconfig/base.json` `target`.
+- Rule blocks are selected from `typescript-eslint` by config **name**, never by array index; a missing or
+  empty block throws instead of linting with zero rules.
+
 ## Scripts
 
 ```bash

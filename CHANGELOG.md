@@ -26,6 +26,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   repository; `devDependencies` never reaches a consumer.
 - `AGENTS.md` (tool-neutral agent contract) and `.github/workflows/ci.yml` running `npm run check:all`.
 
+### Fixed
+
+- Rule scoping: narrowing `files` (the type-aware block) no longer silences the type-free `strict` / `stylistic`
+  rules for TS files outside it — `files` now scopes only the type-checked subset.
+- Rule blocks are selected from `typescript-eslint` by config **name** instead of `configs.strictTypeChecked[2]`
+  / `configs.stylisticTypeChecked[2]`. An upstream array-shape change used to yield an empty rules object with no
+  error; the factory now throws when a block is missing or empty.
+- Default ignores hardened: `**/node_modules/**`, `**/docs/**`, `**/*.d.ts`, `**/*.d.mts` — consumers no longer
+  need their own declaration-emit ignore.
+- `scripts/check.mjs` now proves the dependency model (stack in `dependencies`, never `devDependencies`), the
+  default-export alias, both rule blocks, the `files`/`tsconfig` defaults and `maxLenCode: false`.
+
 ## [0.1.0] - 2026-11-23
 
 ### Added

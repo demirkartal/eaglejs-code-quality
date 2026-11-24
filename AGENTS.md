@@ -36,9 +36,11 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
    `@stylistic/eslint-plugin`, `eslint-plugin-tsdoc` or `globals`; they come with this package.
 4. One `tsconfig.json` per consumer: `extends` this base plus emit/`include` only.
 5. Consumers install from the npm dist; do not teach path/junction wiring or sibling topology.
-6. Keep the default `ignores` (`node_modules/*`, `docs/*`, `**/*.min.js`, `**/*.min.mjs`) — consumers merge,
-   never replace.
-7. `npm run check:all` is the only verification entry point — CI runs exactly that script.
+6. Keep the default `ignores` (`**/node_modules/**`, `**/docs/**`, `**/*.min.js`, `**/*.min.mjs`,
+   `**/*.d.ts`, `**/*.d.mts`) — consumers merge, never replace.
+7. `files` narrows the **type-aware** block only. The type-free `strict`/`stylistic` rules must keep covering
+   every TS file; `scripts/check.mjs` asserts both halves.
+8. `npm run check:all` is the only verification entry point — CI runs exactly that script.
 
 ## Release policy
 
@@ -62,6 +64,8 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
   install. Add a `CHANGELOG.md` entry under the matching Keep-a-Changelog section.
 - No legacy shims: when a new mechanism lands, remove the old export/option in the same change — no alias keys,
   no fallback for an older config shape.
+- Never index a `typescript-eslint` config array (`configs.strictTypeChecked[2]`): `{...undefined}` swallows a
+  shape change silently and the rule block becomes empty. `rulesByName()` selects by config name and throws.
 - Measured 2026-11-24: `@stylistic` 6 moved the TypeScript type-alias `=` to the end of the line
   (`export type Id =` then `| 'a'`), and `list-style` rejects a line break between a trailing `,` and `)`.
   `operator-linebreak` `overrides` cannot restore the old shape (proved with `Linter.verify`) — consumers
