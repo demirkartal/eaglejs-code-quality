@@ -1,5 +1,4 @@
-# demirkartal/editorconfig v1.1
-# Shared by every Demirkartal package; keep this file identical everywhere.
+# demirkartal/standards v1.1 (.editorconfig) — keep this file identical everywhere
 root = true
 
 [*]
