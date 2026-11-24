@@ -65,9 +65,37 @@ assert.ok(rules['@typescript-eslint/no-unused-vars'], 'type-free strict rules ar
 assert.ok(rules['@typescript-eslint/no-floating-promises'], 'type-aware strict rules are missing');
 console.log('[ok] rule blocks: type-free + type-aware');
 
+const baseGlobals = config.find((entry) => entry.languageOptions?.globals)?.languageOptions.globals ?? {};
+assert.equal(baseGlobals.window, false, 'browser globals must be the default environment');
+assert.equal(baseGlobals.globalThis, 'readonly', 'includeGlobalThis default must expose globalThis');
+
 const typed = config.find((entry) => entry.languageOptions?.parserOptions?.project);
 assert.equal(typed?.languageOptions.parserOptions.project, './tsconfig.json', 'type-aware project default');
+assert.equal(typed?.languageOptions.parserOptions.projectService, undefined, 'project mode is the default');
 assert.ok(typed?.plugins?.tsdoc, 'tsdoc plugin must be registered on the type-aware block');
+
+const service = mod.createEagleJsEslintConfig({ projectService: true });
+const serviceTyped = service.find((entry) => entry.languageOptions?.parserOptions?.projectService);
+assert.equal(serviceTyped?.languageOptions.parserOptions.projectService, true, 'projectService must pass through');
+assert.equal(serviceTyped?.languageOptions.parserOptions.project, undefined, 'project must be dropped with projectService');
+
+const nodeGlobals = mod
+  .createEagleJsEslintConfig({ environments: ['node'] })
+  .find((entry) => entry.languageOptions?.globals)?.languageOptions.globals ?? {};
+assert.equal(nodeGlobals.process, false, 'environments option must switch globals');
+assert.equal(nodeGlobals.window, undefined, 'node environment must not leak browser globals');
+
+const bareGlobals = mod
+  .createEagleJsEslintConfig({ environments: [] })
+  .find((entry) => entry.languageOptions?.globals)?.languageOptions.globals ?? {};
+assert.equal(bareGlobals.window, undefined, 'environments: [] must keep ECMAScript built-ins only');
+
+assert.throws(
+  () => mod.createEagleJsEslintConfig({ environments: ['nope'] }),
+  /unknown globals environment "nope"/u,
+  'an unknown environment must throw instead of silently dropping globals',
+);
+console.log('[ok] options: projectService, environments');
 
 // Narrowing `files` may only narrow the type-aware block; the type-free rules keep covering every TS file.
 const narrowed = mod.createEagleJsEslintConfig({ files: ['src/**/*.mts'] });

@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `typescript ^6.0.3` in `devDependencies` — present only so the non-optional peer resolves inside this
   repository; `devDependencies` never reaches a consumer.
 - `AGENTS.md` (tool-neutral agent contract) and `.github/workflows/ci.yml` running `npm run check:all`.
+- `projectService` option — typescript-eslint's recommended typed-lint mode (opt-in; `project` stays the default,
+  measured neutral on a single-tsconfig package: 19.4 s vs 19.1 s warm).
+- `environments` option — which `globals` collections the shared config enables (`['browser']` by default,
+  `['node']`, `[]` for ECMAScript built-ins only). An unknown name throws instead of silently dropping globals.
 
 ### Fixed
 

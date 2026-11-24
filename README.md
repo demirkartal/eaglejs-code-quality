@@ -56,7 +56,7 @@ Type-aware lint uses your `./tsconfig.json` by default. Pass `tsconfig` only whe
 import { createEagleJsEslintConfig } from '@demirkartal/eaglejs-code-quality/eslint/base';
 
 export default createEagleJsEslintConfig({
-  // files, ignores, ecmaVersion, maxLenCode, extraConfigs — optional
+  // projectService, environments, files, ignores, ecmaVersion, maxLenCode, extraConfigs — optional
 });
 ```
 
@@ -70,6 +70,12 @@ Project-specific rules go in `extraConfigs`.
 - **Ignored by default** (merged with your `ignores`): `**/node_modules/**`, `**/docs/**`, `**/*.min.js`,
   `**/*.min.mjs`, `**/*.d.ts`, `**/*.d.mts` — declaration emit needs no consumer override.
 - `ecmaVersion` defaults to `2020`, matching `tsconfig/base.json` `target`.
+- **Typed-lint mode:** `project` (`./tsconfig.json`, one project) is the default. `projectService: true`
+  switches to TypeScript's project service — typescript-eslint's recommended mode, which resolves a tsconfig per
+  linted file and only opens projects that contain linted files. Measured 2026-11-24 on a single-tsconfig
+  package: 19.4 s vs 19.1 s (no gain), so it stays opt-in for repos with several tsconfigs.
+- **Globals:** `environments` picks the `globals` collections (`['browser']` by default). `['node']`,
+  `['browser', 'worker']` or `[]` (ECMAScript built-ins only) replace it; an unknown name throws.
 - Rule blocks are selected from `typescript-eslint` by config **name**, never by array index; a missing or
   empty block throws instead of linting with zero rules.
 

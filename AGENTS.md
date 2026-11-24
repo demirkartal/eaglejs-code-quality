@@ -62,6 +62,10 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
   a consumer: a rule exists once, in this package.
 - `eslint/base.mjs` and `tsconfig/base.json` are public API — every consumer picks a change up at its next
   install. Add a `CHANGELOG.md` entry under the matching Keep-a-Changelog section.
+- The factory option names are public API too (`tsconfig`, `projectService`, `environments`, `files`, `ignores`,
+  `ecmaVersion`, `includeGlobalThis`, `maxLenCode`, `extraConfigs`). `scripts/check.mjs` asserts the defaults:
+  `project: './tsconfig.json'`, `environments: ['browser']`, `maxLenCode: 120`, and that `files` narrows the
+  type-aware block only.
 - No legacy shims: when a new mechanism lands, remove the old export/option in the same change — no alias keys,
   no fallback for an older config shape.
 - Never index a `typescript-eslint` config array (`configs.strictTypeChecked[2]`): `{...undefined}` swallows a

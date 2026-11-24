@@ -6,7 +6,12 @@ import tseslint from 'typescript-eslint';
 
 /**
  * @typedef {object} EagleJsEslintOptions
- * @property {string} [tsconfig='./tsconfig.json'] Type-aware ESLint project (consumer build config)
+ * @property {string} [tsconfig='./tsconfig.json'] Type-aware ESLint project (ignored when `projectService` is set)
+ * @property {boolean | { defaultProject?: string, allowDefaultProject?: string[] }} [projectService=false]
+ *   typescript-eslint's recommended typed-lint mode: TypeScript's project service resolves the tsconfig per linted
+ *   file instead of loading one `project` up front (`project` is the legacy alternative).
+ * @property {string[]} [environments=['browser']] `globals` collections to enable (`browser`, `node`, `worker`, …);
+ *   `[]` keeps ECMAScript built-ins only
  * @property {string[]} [ignores] Extra ignore globs (merged with defaults)
  * @property {string[]} [files] TypeScript files for type-checked rules
  * @property {number} [ecmaVersion=2020] Matches `tsconfig/base.json` `target`
@@ -57,6 +62,8 @@ function rulesByName(configs, name) {
 export function createEagleJsEslintConfig(options = {}) {
   const {
     tsconfig = './tsconfig.json',
+    projectService = false,
+    environments = ['browser'],
     ignores = [],
     files = TS_FILES,
     ecmaVersion = 2020,
@@ -64,6 +71,24 @@ export function createEagleJsEslintConfig(options = {}) {
     maxLenCode = 120,
     extraConfigs = [],
   } = options;
+
+  const environmentGlobals = Object.assign(
+    {},
+    ...environments.map((name) => {
+      const collection = Object.hasOwn(globals, name) ? globals[name] : undefined;
+      if (collection === undefined) {
+        throw new Error(`eaglejs-code-quality: unknown globals environment "${name}"`);
+      }
+
+      return collection;
+    }),
+  );
+
+  // `projectService` lets TypeScript resolve a tsconfig per linted file (only files under `files` are opened);
+  // `project` is the legacy single-project mode.
+  const parserOptions = projectService === false
+    ? { project: tsconfig }
+    : { projectService };
 
   // Rules that do not need type information: they apply to every TS file, not just `files`.
   const typeFreeRules = {
@@ -105,7 +130,7 @@ export function createEagleJsEslintConfig(options = {}) {
         ecmaVersion,
         sourceType: 'module',
         globals: {
-          ...globals.browser,
+          ...environmentGlobals,
           ...(includeGlobalThis ? { globalThis: 'readonly' } : {}),
         },
       },
@@ -124,9 +149,7 @@ export function createEagleJsEslintConfig(options = {}) {
         tsdoc,
       },
       languageOptions: {
-        parserOptions: {
-          project: tsconfig,
-        },
+        parserOptions,
       },
       rules: typeAwareRules,
     },
