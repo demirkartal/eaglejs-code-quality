@@ -1,12 +1,3 @@
-# >>> demirkartal/standards v1.1 (.gitattributes) — managed by scripts/tools/repo-standards.mjs; edit only below the END line
-# Canonical text rules (identical across Demirkartal packages) — keep this block first and identical.
-* text=auto eol=lf
-*.php diff=php
-*.bat text eol=crlf
-*.cmd text eol=crlf
-*.ps1 text eol=crlf
-# <<< demirkartal/standards
-
 /.github/        export-ignore
 /.gitignore      export-ignore
 /.gitattributes  export-ignore
