@@ -1,4 +1,5 @@
-# >>> demirkartal/standards v1.1 (.editorconfig) — managed by scripts/tools/repo-standards.mjs; edit only below the END line
+# demirkartal/editorconfig v1.1
+# Shared by every Demirkartal package; keep this file identical everywhere.
 root = true
 
 [*]
@@ -32,4 +33,3 @@ insert_final_newline = false
 
 [Makefile]
 indent_style = tab
-# <<< demirkartal/standards
