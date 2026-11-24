@@ -12,6 +12,3 @@ desktop.ini
 .clineignore
 .cline/
 # <<< demirkartal/standards
-
-/coverage/
-.eslintcache
