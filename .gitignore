@@ -1,1 +1,34 @@
+node_modules/
 npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Cline-local agent files (stay on disk; never committed or published)
+.clineignore
+.clinerules/
+.cline/
+.cursor/
+.cursorignore
+
+# >>> demirkartal/standards v1.1 (.gitignore)
+# Universal defaults (every package) — keep identical.
+node_modules/
+*.log
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+/.vscode/
+.clinerules/
+.clineignore
+.cline/
+
+# eaglecss* / eaglejs* (Node) package defaults — keep identical within the family.
+/coverage/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+.eslintcache
+# <<< demirkartal/standards
