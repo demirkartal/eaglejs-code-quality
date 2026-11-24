@@ -14,13 +14,4 @@ desktop.ini
 # <<< demirkartal/standards
 
 /coverage/
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
 .eslintcache
-
-npm-debug.log*
-
-.cursor/
-.cursorignore
