@@ -1,18 +1,15 @@
-# demirkartal/gitattributes v1.0
-# LF in the working tree on every platform; Windows scripts keep CRLF.
-
+# >>> demirkartal/standards v1.1 (.gitattributes) — managed by scripts/tools/repo-standards.mjs; edit only below the END line
 # Canonical text rules (identical across Demirkartal packages) — keep this block first and identical.
 * text=auto eol=lf
 *.php diff=php
 *.bat text eol=crlf
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
+# <<< demirkartal/standards
 
-# Package-specific (dist packaging / exporters)
 .github export-ignore
 .gitignore export-ignore
 .gitattributes export-ignore
 .editorconfig export-ignore
 AGENTS.md export-ignore
 CHANGELOG.md export-ignore
-# Line endings: LF in the working tree, every platform.
