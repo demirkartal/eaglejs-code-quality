@@ -13,7 +13,6 @@ desktop.ini
 .cline/
 # <<< demirkartal/standards
 
-# Node & Playwright tooling
 /coverage/
 /test-results/
 /playwright-report/
