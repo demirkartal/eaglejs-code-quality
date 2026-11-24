@@ -1,16 +1,9 @@
-node_modules/
 npm-debug.log*
-.DS_Store
-Thumbs.db
 
-# Cline-local agent files (stay on disk; never committed or published)
-.clineignore
-.clinerules/
-.cline/
 .cursor/
 .cursorignore
 
-# >>> demirkartal/standards v1.1 (.gitignore)
+# >>> demirkartal/standards v1.2 (.gitignore)
 # Universal defaults (every package) — keep identical.
 node_modules/
 *.log

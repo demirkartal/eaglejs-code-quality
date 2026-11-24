@@ -1,10 +1,11 @@
-# Line endings: LF in the working tree, every platform.
-* text=auto eol=lf
-*.bat text eol=crlf
-*.cmd text eol=crlf
+/.github/        export-ignore
+/.gitignore      export-ignore
+/.gitattributes  export-ignore
+/.editorconfig   export-ignore
+/AGENTS.md       export-ignore
 
-# >>> demirkartal/standards v1.1 (.gitattributes)
-# Canonical text rules (identical across Demirkartal packages) — keep this block first and identical.
+# >>> demirkartal/standards v1.2 (.gitattributes)
+# Canonical text rules (identical across Demirkartal packages) — keep this block identical.
 * text=auto eol=lf
 *.php diff=php
 *.bat text eol=crlf
