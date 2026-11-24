@@ -1,0 +1,90 @@
+# AGENTS.md — eaglejs-code-quality
+
+`@demirkartal/eaglejs-code-quality` is a **dev-only** npm package: a shared strict `tsconfig` base and an ESLint
+flat-config factory for Eagle JS packages. It has no runtime code — nothing here reaches a browser or a server.
+
+Humans: `README.md` covers installation, `extends` and `createEagleJsEslintConfig({…})`. This file is the
+tool-agnostic agent contract: what is editable, what every consumer relies on, and how to verify a change.
+
+## What this package owns
+
+| Surface | File | Consumer contract |
+| --- | --- | --- |
+| Strict compiler defaults | `tsconfig/base.json` | Consumer `extends` it and adds emit/`include` only — no local base file |
+| ESLint flat config | `eslint/base.mjs` → `createEagleJsEslintConfig({…})` | One factory; `project` defaults to `./tsconfig.json`; consumer-only rules go in `extraConfigs` |
+| ESLint binary | `bin/eslint.mjs` | Exposes the `eslint` bin so consumers never pin the stack |
+| Toolchain | `dependencies` in `package.json` | eslint 10, typescript-eslint 8, `@stylistic` 6, `@eslint/js`, `eslint-plugin-tsdoc`, `globals` — installed for the consumer transitively |
+| Package self-check | `scripts/check.mjs` | JSON parses + factory import/non-empty proof, run by `npm run check` |
+
+## Dependency model — the question everyone asks
+
+- The ESLint stack lives in **`dependencies`**, never `devDependencies`: npm does not install a dependency's
+  `devDependencies`, so anything `eslint/base.mjs` imports at load time must be a real dependency.
+- `typescript` is a **peer** (`>=6.0.0 <6.1.0`, the window `typescript-eslint` itself supports): the compiler
+  belongs to the consumer, which owns `tsconfig.json` and the `tsc` call.
+- `typescript` is repeated in **`devDependencies`** only so the non-optional peer resolves inside this
+  repository. Nothing in `devDependencies` reaches a consumer.
+- `engines.node` is `>=26.0.0`.
+- A rule that needs a new plugin means: add the plugin to `dependencies`, add it to the README
+  "do not add this yourself" list, and add it to the table above — in the same change.
+
+## Consumer contract — never break
+
+1. `createEagleJsEslintConfig` keeps its name and signature: `scripts/check.mjs` and every consumer import it.
+2. The default export of `eslint/base.mjs` stays an alias of that factory.
+3. Do not tell a consumer to install or pin `eslint`, `typescript-eslint`, `@eslint/js`,
+   `@stylistic/eslint-plugin`, `eslint-plugin-tsdoc` or `globals`; they come with this package.
+4. One `tsconfig.json` per consumer: `extends` this base plus emit/`include` only.
+5. Consumers install from the npm dist; do not teach path/junction wiring or sibling topology.
+6. Keep the default `ignores` (`node_modules/*`, `docs/*`, `**/*.min.js`, `**/*.min.mjs`) — consumers merge,
+   never replace.
+7. `npm run check:all` is the only verification entry point — CI runs exactly that script.
+
+## Release policy
+
+- A change that can fail a consumer build — a stricter rule we add, or lint-semantics movement from a **major**
+  of the ESLint toolchain — is a **breaking** version: `0.x` minor while pre-1.0, `x.0.0` from 1.0.
+- Raising a tool generation inside the same major (eslint 10.x, typescript-eslint 8.x, `@stylistic` 6.x) is a
+  **minor**: the rule promise is unchanged, the newer tool may report more. Name the affected rule families in
+  the CHANGELOG so a consumer knows what to expect after `npm install`.
+- Docs, README, `AGENTS.md` and self-check-only changes are a **patch**.
+- The `typescript` peer floor follows `typescript-eslint`'s supported window; raise the two together, never
+  silently in between.
+- `package-lock.json` is committed: CI resolves exactly the generation that was verified.
+
+## Edit boundaries
+
+- Edit `tsconfig/base.json`, `eslint/base.mjs`, `bin/eslint.mjs`, `scripts/check.mjs`, `package.json` here.
+- Do not edit `node_modules/**`; it is dependency output.
+- Do not hand-edit a consumer's `eslint.config.mjs` / `tsconfig.json`, and do not copy shared rule objects into
+  a consumer: a rule exists once, in this package.
+- `eslint/base.mjs` and `tsconfig/base.json` are public API — every consumer picks a change up at its next
+  install. Add a `CHANGELOG.md` entry under the matching Keep-a-Changelog section.
+- No legacy shims: when a new mechanism lands, remove the old export/option in the same change — no alias keys,
+  no fallback for an older config shape.
+- Measured 2026-11-24: `@stylistic` 6 moved the TypeScript type-alias `=` to the end of the line
+  (`export type Id =` then `| 'a'`), and `list-style` rejects a line break between a trailing `,` and `)`.
+  `operator-linebreak` `overrides` cannot restore the old shape (proved with `Linter.verify`) — consumers
+  reformat instead. Do not try to "fix" that in the shared config.
+
+## Verify
+
+```bash
+npm run check       # package.json + tsconfig/base.json parse, factory import + non-empty config array
+npm run test        # no-op placeholder (this package has no unit tests)
+npm run check:all   # check + test — CI runs exactly this
+npm pack --dry-run  # what the published tarball contains: bin/, eslint/, tsconfig/, README.md, LICENSE
+```
+
+A rule or tsconfig change is also verified **outside** this package: run `npm run lint` in one consumer (flat
+config through this factory) before handing off. Reporting green from the self-check alone is how a shared
+config regression reaches every repository at once.
+
+## Scope
+
+Keep this package generic. Do not add private host product names, sibling checkouts, junction/path-repository
+instructions, monorepo topology or internal product names to this file, `README.md`, the configs or the tarball.
+
+This file is **tool-neutral**: never name a specific agent product, and never reference editor/agent
+configuration that lives only on a contributor's disk. Anything committed here must stay meaningful for someone
+who clones the repository or installs the npm dist without any local agent tooling.

@@ -12,6 +12,21 @@ npm install --save-dev @demirkartal/eaglejs-code-quality typescript
 
 Do **not** add `eslint`, `typescript-eslint`, `@eslint/js`, `@stylistic/eslint-plugin`, `eslint-plugin-tsdoc`, or `globals` yourself — they come with this package. An `eslint` bin is provided so `npx eslint` and `npm run lint` resolve through the dependency.
 
+### `dependencies` vs `devDependencies`
+
+The ESLint stack is listed in **`dependencies`**, never `devDependencies`. npm does not install a package's
+`devDependencies` for its consumers, so anything the shipped `eslint/base.mjs` imports at load time must be a
+real dependency; `devDependencies` is reserved for tooling that never ships in the tarball.
+
+`typescript` stays a `peerDependencies` entry (`>=6.0.0 <6.1.0`, the window `typescript-eslint` itself
+supports) because the compiler belongs to the consumer — it owns `tsconfig.json` and the `tsc` call. You still
+install this package with `--save-dev`, since the whole stack is build-time only.
+
+Engine floor is Node 26 (`>=26.0.0`): eslint 10 needs `^20.19.0 || ^22.13.0 || >=24`, and the Eagle workspace
+does not run below 26.
+
+Composer counterpart: this is `require`, not `require-dev`.
+
 ## TypeScript
 
 Extend the shared base, then set only build output and includes:

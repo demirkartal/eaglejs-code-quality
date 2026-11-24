@@ -9,4 +9,10 @@
 *.ps1 text eol=crlf
 
 # Package-specific (dist packaging / exporters)
+.github export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
+.editorconfig export-ignore
+AGENTS.md export-ignore
+CHANGELOG.md export-ignore
 # Line endings: LF in the working tree, every platform.

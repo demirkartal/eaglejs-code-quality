@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  validate:
+    name: Validate (Node 26)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+      - run: npm ci
+      # `npm run check:all` is the single source of truth: package.json + tsconfig/base.json parse,
+      # the factory imports and returns a non-empty config array. A new check goes into package.json only —
+      # never into a second command list here.
+      - run: npm run check:all
