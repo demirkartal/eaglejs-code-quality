@@ -1,14 +1,14 @@
 # >>> demirkartal/standards v1.0 (.gitignore)
 # Universal defaults (every package) — keep identical.
-node_modules/
 *.log
 *.swp
 *~
 .DS_Store
 Thumbs.db
 desktop.ini
-/.vscode/
 .clinerules/
 .clineignore
 .cline/
 # <<< demirkartal/standards
+
+node_modules/
