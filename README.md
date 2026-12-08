@@ -56,7 +56,7 @@ Type-aware lint uses your `./tsconfig.json` by default. Pass `tsconfig` only whe
 import { createEagleJsEslintConfig } from '@demirkartal/eaglejs-code-quality/eslint/base';
 
 export default createEagleJsEslintConfig({
-  // projectService, environments, files, ignores, ecmaVersion, maxLenCode, extraConfigs — optional
+  // tsconfig, projectService, environments, files, ignores, ecmaVersion, includeGlobalThis, maxLenCode, extraConfigs — optional
 });
 ```
 
