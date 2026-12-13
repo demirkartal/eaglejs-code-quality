@@ -5,11 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.0] - 2026-12-13
+## [1.0.0] - 2026-12-13
 
 First public release. The package was developed in the local repository without being published, so this entry
 is the whole surface a consumer receives on the first `npm install`; earlier local iteration is not listed as
 separate versions.
+
+`1.0.0` starts the semver promise: `createEagleJsEslintConfig()` and its default alias, the option names, the
+`tsconfig/base.json` extend target and the `eslint` bin are the public API from here on.
 
 ### Added
 

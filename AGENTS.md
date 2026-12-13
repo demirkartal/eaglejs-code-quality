@@ -49,7 +49,8 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
 ## Release policy
 
 - A change that can fail a consumer build — a stricter rule we add, or lint-semantics movement from a **major**
-  of the ESLint toolchain — is a **breaking** version: `0.x` minor while pre-1.0, `x.0.0` from 1.0.
+  of the ESLint toolchain — is a **breaking** version (`x.0.0`); publishing starts at `1.0.0`, so there is no
+  pre-1.0 lane to fall back on.
 - Raising a tool generation inside the same major (eslint 10.x, typescript-eslint 8.x, `@stylistic` 6.x) is a
   **minor**: the rule promise is unchanged, the newer tool may report more. Name the affected rule families in
   the CHANGELOG so a consumer knows what to expect after `npm install`.
