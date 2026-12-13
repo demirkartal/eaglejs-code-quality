@@ -38,6 +38,8 @@ jobs:
         run: |
           user=$(npm whoami) || { echo "::error::npm token missing, expired or not granted to this repository"; exit 1; }
           echo "::notice::publishing as npm user: $user (packages must live in that user's scope or an org it owns)"
+          scope=$(npm access list packages @demirkartal 2>&1 | head -n 3 | tr '\n' ' ' || true)
+          echo "::notice::token scope visibility (@demirkartal): ${scope:-none}"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
