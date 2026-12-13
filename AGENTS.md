@@ -39,7 +39,7 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
 3. Do not tell a consumer to install or pin `eslint`, `typescript-eslint`, `@eslint/js`,
    `@stylistic/eslint-plugin`, `eslint-plugin-tsdoc` or `globals`; they come with this package.
 4. One `tsconfig.json` per consumer: `extends` this base plus emit/`include` only.
-5. Consumers install from the npm dist; do not teach path/junction wiring or sibling topology.
+5. Consumers install from the npm dist; no local path, link or checkout wiring belongs in this package's docs.
 6. Keep the default `ignores` (`**/node_modules/**`, `**/docs/**`, `**/*.min.js`, `**/*.min.mjs`,
    `**/*.d.ts`, `**/*.d.mts`) — consumers merge, never replace.
 7. `files` narrows the **type-aware** block only. The type-free `strict`/`stylistic` rules must keep covering
@@ -97,8 +97,8 @@ every repository at once.
 
 ## Scope
 
-Keep this package generic. Do not add private host product names, sibling checkouts, junction/path-repository
-instructions, monorepo topology or internal product names to this file, `README.md`, the configs or the tarball.
+Keep this package generic. Do not add private or internal product names, local path/link wiring instructions or
+repository-layout descriptions to this file, `README.md`, the configs or the tarball.
 
 This file is **tool-neutral**: never name a specific agent product, and never reference editor/agent
 configuration that lives only on a contributor's disk. Anything committed here must stay meaningful for someone

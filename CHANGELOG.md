@@ -67,3 +67,5 @@ separate versions.
   scoping the type-aware block only, `maxLenCode: false`.
 - `.github/workflows/ci.yml` runs `npm run check:all`; `AGENTS.md` records the consumer contract and the release
   policy.
+- `.github/workflows/release.yml`: pushing a `v*.*.*` tag re-runs `check:all`, refuses a tag that disagrees with
+  `package.json`, publishes to npm with provenance and creates the GitHub release.

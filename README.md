@@ -22,8 +22,8 @@ real dependency; `devDependencies` is reserved for tooling that never ships in t
 supports) because the compiler belongs to the consumer — it owns `tsconfig.json` and the `tsc` call. You still
 install this package with `--save-dev`, since the whole stack is build-time only.
 
-Engine floor is Node 26 (`>=26.0.0`): eslint 10 needs `^20.19.0 || ^22.13.0 || >=24`, and the Eagle workspace
-does not run below 26.
+Engine floor is Node 26 (`>=26.0.0`): eslint 10 needs `^20.19.0 || ^22.13.0 || >=24`, and the Eagle JS packages
+do not run below 26.
 
 Composer counterpart: this is `require`, not `require-dev`.
 

@@ -30,7 +30,7 @@
     "README.md"
   ],
   "bin": {
-    "eslint": "./bin/eslint.mjs"
+    "eslint": "bin/eslint.mjs"
   },
   "exports": {
     "./tsconfig/base.json": "./tsconfig/base.json",
@@ -63,5 +63,8 @@
   },
   "engines": {
     "node": ">=26.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

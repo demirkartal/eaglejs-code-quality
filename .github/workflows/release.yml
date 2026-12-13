@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write # GitHub release
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    name: Publish (Node 26)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      # A tag that disagrees with package.json would publish a version nobody asked for.
+      - name: Tag matches package.json
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          node -e "const p=require('./package.json');const t=process.env.TAG.replace(/^v/,'');if(p.version!==t){console.error('tag '+t+' does not match package.json '+p.version);process.exit(1)}"
+
+      - run: npm ci
+      - run: npm run check:all
+
+      # Trusted publishing (repository registered on npmjs.com, npm 11+) needs no secret: drop the `env` block.
+      # Until then, a granular npm token lives in the NPM_TOKEN repository secret.
+      - name: npm publish
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" --verify-tag --generate-notes
