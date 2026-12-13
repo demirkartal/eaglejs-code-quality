@@ -13,7 +13,7 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
 | Strict compiler defaults | `tsconfig/base.json` | Consumer `extends` it and adds emit/`include` only — no local base file |
 | ESLint flat config | `eslint/base.mjs` → `createEagleJsEslintConfig({…})` | One factory; `project` defaults to `./tsconfig.json`; consumer-only rules go in `extraConfigs` |
 | ESLint binary | `bin/eslint.mjs` | Exposes the `eslint` bin so consumers never pin the stack |
-| Toolchain | `dependencies` in `package.json` | eslint 10, typescript-eslint 8, `@stylistic` 6, `@eslint/js`, `eslint-plugin-tsdoc`, `globals` — installed for the consumer transitively |
+| Toolchain | `dependencies` in `package.json` | eslint 10, typescript-eslint 8, `@stylistic` 6, `@eslint/js`, `eslint-plugin-tsdoc`, `globals` — installed for the consumer transitively; major generations only here, exact floors in `package.json` |
 | Package self-check | `scripts/check.mjs` | JSON parses + factory import/non-empty proof, run by `npm run check` |
 
 ## Dependency model — the question everyone asks
@@ -22,6 +22,10 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
   `devDependencies`, so anything `eslint/base.mjs` imports at load time must be a real dependency.
 - `typescript` is a **peer** (`>=6.0.0 <6.1.0`, the window `typescript-eslint` itself supports): the compiler
   belongs to the consumer, which owns `tsconfig.json` and the `tsc` call.
+- `typescript` **7** is the native compiler port. `typescript-eslint` supports it through a separate
+  `@typescript/native` peer, not through its `typescript` peer (measured 2026-12-13 on 8.75.0: its
+  `typescript` peer is `>=4.8.4 <6.1.0`, which is what this package mirrors). A TypeScript 7 bump here would be
+  a wiring change, never a floor edit — a package manager offering it as an "update" is not a green light.
 - `typescript` is repeated in **`devDependencies`** only so the non-optional peer resolves inside this
   repository. Nothing in `devDependencies` reaches a consumer.
 - `engines.node` is `>=26.0.0`.
@@ -51,7 +55,8 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
   the CHANGELOG so a consumer knows what to expect after `npm install`.
 - Docs, README, `AGENTS.md` and self-check-only changes are a **patch**.
 - The `typescript` peer floor follows `typescript-eslint`'s supported window; raise the two together, never
-  silently in between.
+  silently in between. Never adopt TypeScript 7 ahead of that window: support for the native port arrives
+  through the `@typescript/native` peer, not by widening this one.
 - `package-lock.json` is committed: CI resolves exactly the generation that was verified.
 
 ## Edit boundaries
@@ -84,9 +89,10 @@ npm run check:all   # check + test — CI runs exactly this
 npm pack --dry-run  # what the published tarball contains: bin/, eslint/, tsconfig/, README.md, LICENSE
 ```
 
-A rule or tsconfig change is also verified **outside** this package: run `npm run lint` in one consumer (flat
-config through this factory) before handing off. Reporting green from the self-check alone is how a shared
-config regression reaches every repository at once.
+A rule, tsconfig or **toolchain** change is also verified **outside** this package: run the lint script of an
+already-installed consumer (flat config through this factory, a real `tsconfig.json`, the updated `eslint`
+binary) before handing off. Reporting green from the self-check alone is how a shared config regression reaches
+every repository at once.
 
 ## Scope
 

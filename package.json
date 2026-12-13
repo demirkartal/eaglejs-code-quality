@@ -1,7 +1,7 @@
 {
   "name": "@demirkartal/eaglejs-code-quality",
   "version": "0.2.0",
-  "description": "Shared TypeScript tsconfig and ESLint flat config for Eagle JS packages (ESLint toolchain injected; TypeScript stays in the consumer)",
+  "description": "Strict TypeScript tsconfig base and shared ESLint flat config for Eagle JS/TS packages — the ESLint toolchain ships here, TypeScript stays in the consumer",
   "type": "module",
   "license": "MIT",
   "author": "Cem Demirkartal",
@@ -15,8 +15,10 @@
   },
   "keywords": [
     "eslint",
+    "typescript",
     "typescript-eslint",
     "tsconfig",
+    "lint",
     "code-quality",
     "eaglejs"
   ],
@@ -42,11 +44,11 @@
   },
   "dependencies": {
     "@eslint/js": "^10.0.1",
-    "@stylistic/eslint-plugin": "^6.0.1",
-    "eslint": "^10.15.0",
+    "@stylistic/eslint-plugin": "^6.1.0",
+    "eslint": "^10.17.0",
     "eslint-plugin-tsdoc": "^0.5.4",
-    "globals": "^17.14.0",
-    "typescript-eslint": "^8.74.0"
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.75.0"
   },
   "peerDependencies": {
     "typescript": ">=6.0.0 <6.1.0"
