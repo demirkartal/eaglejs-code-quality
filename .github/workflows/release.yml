@@ -31,6 +31,14 @@ jobs:
       - run: npm ci
       - run: npm run check:all
 
+      # Fail before publishing when the token is missing, expired or lacks publish scope.
+      # The secret may come from the repository or from an organization secret granted to this repository;
+      # an ungranted organization secret resolves to an empty string and fails here with ENEEDAUTH.
+      - name: npm auth
+        run: npm whoami
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
       # Trusted publishing (repository registered on npmjs.com, npm 11+) needs no secret: drop the `env` block.
       # Until then, a granular npm token lives in the NPM_TOKEN repository secret.
       - name: npm publish
