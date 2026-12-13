@@ -5,59 +5,62 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-13
 
-### Changed
-
-- README: the `createEagleJsEslintConfig` option comment now names every option — `tsconfig` and
-  `includeGlobalThis` were missing from the list.
-- `package.json`: the description leads with TypeScript and states that the ESLint toolchain ships here;
-  `keywords` gained `typescript` and `lint`, so npm search finds the package by language and by task, not only
-  through `typescript-eslint`. The package id is unchanged — `eaglejs` names the JS side of the Eagle stack,
-  the same way `eaglephp-code-quality` names the PHP side.
-
-## [0.2.0] - 2026-11-24
-
-### Changed
-
-- Toolchain raised to the generation this package is verified against: `eslint ^10.17.0`,
-  `typescript-eslint ^8.75.0`, `@stylistic/eslint-plugin ^6.1.0`, `@eslint/js ^10.0.1`, `globals ^17.15.0`,
-  `eslint-plugin-tsdoc ^0.5.4`. Every declared floor now equals the installed version and the current npm
-  `latest`.
-- `@stylistic` 5 → 6 changes lint semantics: a TypeScript type-alias `=` must sit at the end of the line
-  (`export type Id =` then `| 'a'`), and `list-style` rejects a line break between a trailing `,` and `)`.
-  `operator-linebreak` `overrides` cannot restore the previous shape, so existing consumers must reformat.
-- `peerDependencies.typescript`: `>=5.0.0` → `>=6.0.0 <6.1.0` (the window `typescript-eslint` supports).
-  npm `latest` is TypeScript 7, the native compiler port: `typescript-eslint` keeps it behind a separate
-  `@typescript/native` peer, so the `typescript` peer stays `<6.1.0`. Raise the two together when upstream
-  moves the window; do not pin TypeScript 7 here first.
-- `engines.node`: `>=20` → `>=26.0.0`.
+First public release. The package was developed in the local repository without being published, so this entry
+is the whole surface a consumer receives on the first `npm install`; earlier local iteration is not listed as
+separate versions.
 
 ### Added
 
-- `typescript ^6.0.3` in `devDependencies` — present only so the non-optional peer resolves inside this
-  repository; `devDependencies` never reaches a consumer.
-- `AGENTS.md` (tool-neutral agent contract) and `.github/workflows/ci.yml` running `npm run check:all`.
-- `projectService` option — typescript-eslint's recommended typed-lint mode (opt-in; `project` stays the default,
-  measured neutral on a single-tsconfig package: 19.4 s vs 19.1 s warm).
-- `environments` option — which `globals` collections the shared config enables (`['browser']` by default,
-  `['node']`, `[]` for ECMAScript built-ins only). An unknown name throws instead of silently dropping globals.
+**Compiler defaults — `tsconfig/base.json`**
 
-### Fixed
+- Strict baseline: `strict`, `noUnusedLocals`, `noUnusedParameters`, `noUncheckedIndexedAccess`,
+  `noUncheckedSideEffectImports`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noFallthroughCasesInSwitch`,
+  `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `allowUnusedLabels: false`,
+  `allowUnreachableCode: false`.
+- Emit-safe module shape: `target` and `module` `es2020`, `moduleDetection: force`, `isolatedModules`,
+  `erasableSyntaxOnly`, `verbatimModuleSyntax`, `esModuleInterop`, `newLine: lf`, `skipLibCheck`.
+- Consumers add emit settings and `include`/`exclude` only; there is no local base file to keep in sync.
 
-- Rule scoping: narrowing `files` (the type-aware block) no longer silences the type-free `strict` / `stylistic`
-  rules for TS files outside it — `files` now scopes only the type-checked subset.
-- Rule blocks are selected from `typescript-eslint` by config **name** instead of `configs.strictTypeChecked[2]`
-  / `configs.stylisticTypeChecked[2]`. An upstream array-shape change used to yield an empty rules object with no
-  error; the factory now throws when a block is missing or empty.
-- Default ignores hardened: `**/node_modules/**`, `**/docs/**`, `**/*.d.ts`, `**/*.d.mts` — consumers no longer
-  need their own declaration-emit ignore.
-- `scripts/check.mjs` now proves the dependency model (stack in `dependencies`, never `devDependencies`), the
-  default-export alias, both rule blocks, the `files`/`tsconfig` defaults and `maxLenCode: false`.
+**ESLint flat config — `createEagleJsEslintConfig()`** (`./eslint/base`; the default export aliases the factory)
 
-## [0.1.0] - 2026-11-23
+- `typescript-eslint` `strict` and `stylistic` rules cover every TypeScript file; the type-checked subset
+  (`strict-type-checked-only`, `stylistic-type-checked-only`) and `tsdoc/syntax` cover `files` only. Narrowing
+  `files` never silences the type-free rules.
+- ESLint `recommended` and `@stylistic` `recommended` apply to every linted file, so a plain `.js`/`.mjs` target
+  gets the same base rules instead of a TypeScript-only config.
+- Options: `tsconfig` (`./tsconfig.json`), `projectService` (`false`), `environments` (`['browser']`), `files`,
+  `ignores`, `ecmaVersion` (`2020`), `includeGlobalThis` (`true`), `maxLenCode` (`120`), `extraConfigs`.
+- `projectService: true` switches to TypeScript's project service — opt-in, for repositories with several
+  tsconfigs (measured neutral on a single-tsconfig package: 19.4 s vs 19.1 s warm).
+- `environments` picks the `globals` collections (`browser`, `node`, `worker`, …; `[]` keeps ECMAScript built-ins
+  only). An unknown name throws instead of dropping globals silently.
+- Default ignores, merged with the consumer's own: `**/node_modules/**`, `**/docs/**`, `**/*.min.js`,
+  `**/*.min.mjs`, `**/*.d.ts`, `**/*.d.mts`.
+- Rule blocks are selected from `typescript-eslint` by config name; a missing or empty block throws instead of
+  linting with zero rules.
+- Style: `@stylistic/semi` always; `@stylistic/max-len` and `tsdoc/syntax` as warnings. A TypeScript type-alias
+  `=` sits at the end of the line (`export type Id =` then `| 'a'`), and `list-style` rejects a line break
+  between a trailing `,` and `)`.
 
-### Added
+**Toolchain shipped to consumers** — `dependencies`, never `devDependencies`
 
-- Initial package: strict `tsconfig/base.json`, `createEagleJsEslintConfig()` ESLint flat-config factory,
-  `bin/eslint.mjs` wrapper, and `scripts/check.mjs`.
+- `eslint ^10.17.0`, `typescript-eslint ^8.75.0`, `@stylistic/eslint-plugin ^6.1.0`, `@eslint/js ^10.0.1`,
+  `globals ^17.15.0`, `eslint-plugin-tsdoc ^0.5.4`. Every declared floor equals the installed version.
+- `typescript` is a peer (`>=6.0.0 <6.1.0`, the window `typescript-eslint` supports) with a `devDependencies`
+  copy so the non-optional peer resolves inside this repository; `devDependencies` never reaches a consumer.
+  TypeScript 7 is the native compiler port and is tracked upstream through a separate `@typescript/native`
+  peer, so the `typescript` peer stays below it until `typescript-eslint` widens its own window.
+- `engines.node` is `>=26.0.0`.
+- `bin/eslint.mjs` exposes the `eslint` bin, so `npx eslint` and `npm run lint` resolve through this package and
+  consumers never pin the stack themselves.
+
+**Verification**
+
+- `scripts/check.mjs` (`npm run check`): package JSON parses, the stack sits in `dependencies` and never in
+  `devDependencies`, both rule blocks are non-empty, and the documented defaults hold — default ignores,
+  `project: './tsconfig.json'`, `projectService` pass-through, `environments` switching and `[]`, `files`
+  scoping the type-aware block only, `maxLenCode: false`.
+- `.github/workflows/ci.yml` runs `npm run check:all`; `AGENTS.md` records the consumer contract and the release
+  policy.
