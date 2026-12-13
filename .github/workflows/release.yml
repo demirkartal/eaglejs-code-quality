@@ -42,9 +42,21 @@ jobs:
       # Trusted publishing (repository registered on npmjs.com, npm 11+) needs no secret: drop the `env` block.
       # Until then, a granular npm token lives in the NPM_TOKEN repository secret.
       - name: npm publish
-        run: npm publish --provenance --access public
+        run: |
+          set -o pipefail
+          npm publish --provenance --access public 2>&1 | tee "$RUNNER_TEMP/publish.log"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      # The publish log needs an authenticated session to read, the annotation does not:
+      # surface the reason in the run summary so the failure is diagnosable from the API and the UI.
+      - name: publish failure
+        if: failure()
+        run: |
+          test -f "$RUNNER_TEMP/publish.log" || exit 0
+          reason=$(grep -E 'npm error|npm warn' "$RUNNER_TEMP/publish.log" | tail -n 4 | tr '\n' ' ')
+          echo "::error::npm publish failed: ${reason:-no npm error line captured}"
+          tail -n 20 "$RUNNER_TEMP/publish.log"
 
       - name: GitHub release
         env:
