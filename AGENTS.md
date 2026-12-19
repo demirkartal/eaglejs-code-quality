@@ -54,13 +54,25 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
 
 ## Release policy
 
-- A change that can fail a consumer build — a stricter rule we add, or lint-semantics movement from a **major**
-  of the ESLint toolchain — is a **breaking** version (`x.0.0`); publishing starts at `1.0.0`, so there is no
-  pre-1.0 lane to fall back on.
-- Raising a tool generation inside the same major (eslint 10.x, typescript-eslint 8.x, `@stylistic` 6.x) is a
-  **minor**: the rule promise is unchanged, the newer tool may report more. Name the affected rule families in
-  the CHANGELOG so a consumer knows what to expect after `npm install`.
-- Docs, README, `AGENTS.md` and self-check-only changes are a **patch**.
+The version answers one question — **what does a consumer get, and can it break them?** — never "how much moved
+inside this repository".
+
+| Change | Version |
+| --- | --- |
+| Docs, README, `AGENTS.md`, internal `scripts/`/`tests/` | patch |
+| Dependency floor bump inside the same tool major — rules and `tsconfig/base.json` byte-identical (`typescript-eslint` 8.75 → 8.76) | patch |
+| A new opt-in option (default off), a new `warn`-level rule, a new default ignore | minor |
+| A new or changed `error`-level rule, a stricter tsconfig default, a removed or renamed option/export | major |
+| Toolchain **major** whose lint semantics change (`eslint` 10 → 11, `typescript-eslint` 8 → 9) | major |
+
+- **Judge by the consumer, not by the dependency graph.** Moving one generation of `typescript-eslint` inside the
+  same major does not by itself make a minor: the consumer's install resolves a newer build of the same tool and
+  the rule promise is unchanged. The reverse holds too — a "small" rule edit that turns a passing consumer build
+  red is a major, however few lines moved.
+- **When in doubt, go up.** A change that can fail a consumer build is never a patch, and name the affected rule
+  families in the CHANGELOG so a consumer knows what to expect after `npm install`.
+- The pre-publish `0.0.x` lane was free-form; from `1.0.0` on, the table above is the promise. A published version
+  is never moved — no npm unpublish, no tag that has to slide.
 - The `typescript` peer floor follows `typescript-eslint`'s supported window; raise the two together, never
   silently in between. Never adopt TypeScript 7 ahead of that window: support for the native port arrives
   through the `@typescript/native` peer, not by widening this one.
