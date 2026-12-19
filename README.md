@@ -47,6 +47,17 @@ Extend the shared base, then set only build output and includes:
 
 Keep a single `tsconfig.json`. Do not add a separate local base file for shared strictness.
 
+### TypeScript 7
+
+`typescript` 7 is the native compiler port; `typescript-eslint` picks it up through its own wiring, never by
+widening the `typescript` peer this package mirrors. Nothing here is read by hand:
+
+- `npm run test` compares the declared peer window with the one the installed `typescript-eslint` advertises and
+  **fails with the exact action** the day TypeScript 7 fits inside it. Offline, part of `check:all`.
+- `npm run ts:status` asks the npm registry for the same verdict right now (needs the network, outside
+  `check:all`): the latest `typescript` tags and the latest `typescript-eslint` peer window, then
+  `TypeScript 7: OPEN|CLOSED`.
+
 ## ESLint
 
 Type-aware lint uses your `./tsconfig.json` by default. Pass `tsconfig` only when you need a different project file.
@@ -83,8 +94,9 @@ Project-specific rules go in `extraConfigs`.
 
 ```bash
 npm run check       # package self-validate
-npm run test        # no-op placeholder
-npm run check:all   # check + test
+npm run test        # node:test — typescript peer window vs the shipped typescript-eslint, TypeScript 7 alarm
+npm run ts:status   # npm registry probe: is TypeScript 7 support here yet (network, outside check:all)
+npm run check:all   # check + test — CI runs exactly this
 ```
 
 ## License

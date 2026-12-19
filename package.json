@@ -39,7 +39,8 @@
   },
   "scripts": {
     "check": "node scripts/check.mjs",
-    "test": "node -e \"console.log('No unit tests in this package')\"",
+    "test": "node --test tests/",
+    "ts:status": "node scripts/typescript-status.mjs",
     "check:all": "npm run check && npm run test"
   },
   "dependencies": {

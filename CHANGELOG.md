@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **TypeScript 7 alarm, offline** — `tests/typescript-support.test.mjs` (`npm run test`, no longer a placeholder)
+  compares the declared `typescript` peer window with the one the shipped `typescript-eslint` advertises. Green
+  while the toolchain stops below 7.x; the day TypeScript 7 fits inside that window — or an `@typescript/*` peer
+  appears — it fails with the action (move the peer window, `README.md`, `AGENTS.md` and this file together,
+  then verify one consumer's `npm run lint` + `tsc`). It also proves the installed dev copy of `typescript`
+  resolves inside this package's own window.
+- **Registry verdict** — `scripts/typescript-status.mjs` (`npm run ts:status`): latest `typescript` dist-tags plus
+  the latest `typescript-eslint` peer window from npm, then one `TypeScript 7: OPEN|CLOSED` line. Needs the
+  network, so it stays outside `check:all`. Measured 2026-12-19: `typescript` latest 7.1.2 while
+  `typescript-eslint` 8.76.0 still declares `>=4.8.4 <6.1.0` → CLOSED.
+- `scripts/lib/peer-window.mjs` holds the range parsing and the TypeScript 7 verdict once, so the test and the
+  probe cannot disagree.
+
 ## [1.0.0] - 2026-12-13
 
 First public release. The package was developed in the local repository without being published, so this entry

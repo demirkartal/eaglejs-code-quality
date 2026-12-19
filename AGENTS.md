@@ -15,6 +15,8 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
 | ESLint binary | `bin/eslint.mjs` | Exposes the `eslint` bin so consumers never pin the stack |
 | Toolchain | `dependencies` in `package.json` | eslint 10, typescript-eslint 8, `@stylistic` 6, `@eslint/js`, `eslint-plugin-tsdoc`, `globals` — installed for the consumer transitively; major generations only here, exact floors in `package.json` |
 | Package self-check | `scripts/check.mjs` | JSON parses + factory import/non-empty proof, run by `npm run check` |
+| TypeScript 7 alarm | `tests/typescript-support.test.mjs` | Offline `node:test`: the declared `typescript` peer window must equal the one the shipped `typescript-eslint` advertises — red the day TypeScript 7 fits inside it, with the action in the failure message |
+| Registry verdict | `scripts/typescript-status.mjs` | `npm run ts:status`: latest `typescript` tags + latest `typescript-eslint` peer window from npm, then `TypeScript 7: OPEN|CLOSED` (network, never in `check:all`) |
 
 ## Dependency model — the question everyone asks
 
@@ -26,6 +28,10 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
   `@typescript/native` peer, not through its `typescript` peer (measured 2026-12-13 on 8.75.0: its
   `typescript` peer is `>=4.8.4 <6.1.0`, which is what this package mirrors). A TypeScript 7 bump here would be
   a wiring change, never a floor edit — a package manager offering it as an "update" is not a green light.
+  Nobody has to watch that by hand: `npm run test` fails with the action when TypeScript 7 fits the shipped
+  toolchain's window (or when it starts declaring an `@typescript/*` peer), and `npm run ts:status` asks the npm
+  registry for the verdict right now. Measured 2026-12-19: `typescript` latest 7.1.2, `typescript-eslint` 8.76.0
+  still `>=4.8.4 <6.1.0` → CLOSED.
 - `typescript` is repeated in **`devDependencies`** only so the non-optional peer resolves inside this
   repository. Nothing in `devDependencies` reaches a consumer.
 - `engines.node` is `>=26.0.0`.
@@ -85,7 +91,8 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
 
 ```bash
 npm run check       # package.json + tsconfig/base.json parse, factory import + non-empty config array
-npm run test        # no-op placeholder (this package has no unit tests)
+npm run test        # node:test: typescript peer window vs the shipped typescript-eslint (TypeScript 7 alarm)
+npm run ts:status   # network: npm registry verdict for TypeScript 7 (never part of check:all)
 npm run check:all   # check + test — CI runs exactly this
 npm pack --dry-run  # what the published tarball contains: bin/, eslint/, tsconfig/, README.md, LICENSE
 ```
