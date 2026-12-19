@@ -41,6 +41,7 @@
     "check": "node scripts/check.mjs",
     "test": "node --test tests/",
     "ts:status": "node scripts/typescript-status.mjs",
+    "release:finalize": "node scripts/finalize-release.mjs",
     "check:all": "npm run check && npm run test"
   },
   "dependencies": {

@@ -96,6 +96,7 @@ Project-specific rules go in `extraConfigs`.
 npm run check       # package self-validate
 npm run test        # node:test — typescript peer window vs the shipped typescript-eslint, TypeScript 7 alarm
 npm run ts:status   # npm registry probe: is TypeScript 7 support here yet (network, outside check:all)
+npm run release:finalize -- --tag v1.0.1   # GitHub release once npm serves the version (GH_TOKEN or git credential)
 npm run check:all   # check + test — CI runs exactly this
 ```
 

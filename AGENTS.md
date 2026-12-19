@@ -17,6 +17,7 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
 | Package self-check | `scripts/check.mjs` | JSON parses + factory import/non-empty proof, run by `npm run check` |
 | TypeScript 7 alarm | `tests/typescript-support.test.mjs` | Offline `node:test`: the declared `typescript` peer window must equal the one the shipped `typescript-eslint` advertises — red the day TypeScript 7 fits inside it, with the action in the failure message |
 | Registry verdict | `scripts/typescript-status.mjs` | `npm run ts:status`: latest `typescript` tags + latest `typescript-eslint` peer window from npm, then `TypeScript 7: OPEN|CLOSED` (network, never in `check:all`) |
+| Release finalizer | `scripts/finalize-release.mjs` | `npm run release:finalize -- --tag vX.Y.Z`: creates or refreshes the GitHub release from `CHANGELOG.md`, and **refuses while the registry does not answer the version** — the path for a staged publish |
 
 ## Dependency model — the question everyone asks
 
@@ -77,6 +78,10 @@ inside this repository".
   silently in between. Never adopt TypeScript 7 ahead of that window: support for the native port arrives
   through the `@typescript/native` peer, not by widening this one.
 - `package-lock.json` is committed: CI resolves exactly the generation that was verified.
+- Publishing is two steps **only because npm stages a 2FA upload**: `npm publish` exits 0 while the registry does
+  not serve the version. After approving the stage (`npm stage list <name>` → `npm stage approve <id>`), run the
+  **Finalize release** workflow (or `npm run release:finalize -- --tag vX.Y.Z`) — the tag never moves. `release.yml`
+  runs the same script when the registry answers inside its poll window.
 
 ## Edit boundaries
 
@@ -105,6 +110,7 @@ inside this repository".
 npm run check       # package.json + tsconfig/base.json parse, factory import + non-empty config array
 npm run test        # node:test: typescript peer window vs the shipped typescript-eslint (TypeScript 7 alarm)
 npm run ts:status   # network: npm registry verdict for TypeScript 7 (never part of check:all)
+npm run release:finalize -- --tag vX.Y.Z --dry-run   # release body preview; refuses while npm does not serve it
 npm run check:all   # check + test — CI runs exactly this
 npm pack --dry-run  # what the published tarball contains: bin/, eslint/, tsconfig/, README.md, LICENSE
 ```

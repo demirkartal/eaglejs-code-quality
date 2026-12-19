@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`scripts/finalize-release.mjs`** (`npm run release:finalize -- --tag vX.Y.Z`): creates or refreshes the GitHub
+  release from the `CHANGELOG.md` section and **refuses while the registry does not answer the version**, so a
+  staged publish can never be announced. `--dry-run` prints the body, `--force` skips the registry check (never in
+  CI). Token: `GH_TOKEN`/`GITHUB_TOKEN` first, else the git credential that already pushes this repository.
+- **`.github/workflows/finalize-release.yml`**: `workflow_dispatch` with a `tag` input for the staged-publish case —
+  approve the stage, then run it; no tag ever moves.
+
+### Changed
+
+- `release.yml`: the live-on-npm poll waits up to 3 minutes (15 × 12 s) instead of ~1, names the next action in its
+  warning, and the release step runs `scripts/finalize-release.mjs` instead of `gh release create` — a
+  tag-triggered release and a finalized one now share one body builder.
+
 ## [1.0.1] - 2026-12-19
 
 A patch: nothing a consumer runs changed shape. The shipped rules and `tsconfig/base.json` are byte-identical to
