@@ -22,6 +22,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `scripts/lib/peer-window.mjs` holds the range parsing and the TypeScript 7 verdict once, so the test and the
   probe cannot disagree.
 
+### Changed
+
+- `typescript-eslint` floor raised `^8.75.0` → `^8.76.0` and a full `npm update` applied (2026-12-19). Verified:
+  `npm run check:all` green on eslint 10.17.0 + typescript-eslint 8.76.0 + `@stylistic` 6.1.0, and the local
+  factory linted `eaglemjs/src` (55 files, 0 errors, 0 warnings) with `tsc --noEmit` clean. typescript-eslint
+  8.76.0 still declares `typescript >=4.8.4 <6.1.0`, so `TypeScript 7: CLOSED` is unchanged.
+- `npm audit` keeps 4 moderate `minimatch` advisories under `eslint-plugin-tsdoc` → `@typescript-eslint/utils@8.56.1`
+  (pinned with `~8.56.0`, so it cannot dedupe onto 8.76.0). Build-time only, no untrusted input reaches it; the
+  suggested `audit fix` would downgrade `eslint-plugin-tsdoc` to 0.4.0, so it is left alone until the plugin
+  widens its own pin.
+
 ## [1.0.0] - 2026-12-13
 
 First public release. The package was developed in the local repository without being published, so this entry
