@@ -11,8 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`scripts/finalize-release.mjs`** (`npm run release:finalize -- --tag vX.Y.Z`): creates or refreshes the GitHub
   release from the `CHANGELOG.md` section and **refuses while the registry does not answer the version**, so a
-  staged publish can never be announced. `--dry-run` prints the body, `--force` skips the registry check (never in
-  CI). Token: `GH_TOKEN`/`GITHUB_TOKEN` first, else the git credential that already pushes this repository.
+  staged publish can never be announced. `CHANGELOG.md` and `package.json` are read **at the tag** (the working tree
+  only when it is that release), so an older release can be finalized long after `main` moved on. `--dry-run` prints
+  the body, `--force` skips the registry check (never in CI). Token: `GH_TOKEN`/`GITHUB_TOKEN` first, else the git
+  credential that already pushes this repository.
 - **`.github/workflows/finalize-release.yml`**: `workflow_dispatch` with a `tag` input for the staged-publish case —
   approve the stage, then run it; no tag ever moves.
 

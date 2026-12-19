@@ -17,7 +17,7 @@ tool-agnostic agent contract: what is editable, what every consumer relies on, a
 | Package self-check | `scripts/check.mjs` | JSON parses + factory import/non-empty proof, run by `npm run check` |
 | TypeScript 7 alarm | `tests/typescript-support.test.mjs` | Offline `node:test`: the declared `typescript` peer window must equal the one the shipped `typescript-eslint` advertises — red the day TypeScript 7 fits inside it, with the action in the failure message |
 | Registry verdict | `scripts/typescript-status.mjs` | `npm run ts:status`: latest `typescript` tags + latest `typescript-eslint` peer window from npm, then `TypeScript 7: OPEN|CLOSED` (network, never in `check:all`) |
-| Release finalizer | `scripts/finalize-release.mjs` | `npm run release:finalize -- --tag vX.Y.Z`: creates or refreshes the GitHub release from `CHANGELOG.md`, and **refuses while the registry does not answer the version** — the path for a staged publish |
+| Release finalizer | `scripts/finalize-release.mjs` | `npm run release:finalize -- --tag vX.Y.Z`: creates or refreshes the GitHub release from `CHANGELOG.md`, reading `package.json`/`CHANGELOG.md` **at the tag**, and **refuses while the registry does not answer the version** — the path for a staged publish |
 
 ## Dependency model — the question everyone asks
 

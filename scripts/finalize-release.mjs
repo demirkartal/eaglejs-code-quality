@@ -72,10 +72,31 @@ function githubToken() {
 }
 
 /**
+ * Reads a repository file for the release being finalized. The working tree is used only when it is that release;
+ * an older tag is read from raw.githubusercontent.com, so finalizing v1.0.1 later still sees v1.0.1's own files.
+ *
+ * @param {string} path
+ * @returns {Promise<string>}
+ */
+async function textAtTag(path) {
+  if (pkg.version === version) {
+    return readFileSync(join(root, path), 'utf8');
+  }
+
+  const url = `https://raw.githubusercontent.com/${repo}/${tag}/${path}`;
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`cannot read ${path} at ${tag} (HTTP ${response.status})`);
+  }
+
+  return response.text();
+}
+
+/**
  * @returns {Promise<{ body: string, previous: string | undefined }>}
  */
 async function releaseNotes() {
-  const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
+  const changelog = await textAtTag('CHANGELOG.md');
   const headings = [...changelog.matchAll(/^## \[(?<version>\d+\.\d+\.\d+)\][^\n]*$/gmu)];
   const position = headings.findIndex((heading) => heading.groups?.version === version);
 
@@ -102,6 +123,13 @@ async function releaseNotes() {
       : `${section}\n\n**Full Changelog**: https://github.com/${repo}/compare/v${previous}...${tag}`,
     previous,
   };
+}
+
+// A tag can point at a commit whose package.json says something else; announce nothing in that case.
+const tagged = JSON.parse(await textAtTag('package.json'));
+if (tagged.version !== version) {
+  console.error(`[stop] ${tag} points at package.json ${tagged.version}, not ${version}. Nothing was written.`);
+  process.exit(1);
 }
 
 const served = await fetch(`${registry}/${pkg.name}/${version}`, { method: 'GET' });

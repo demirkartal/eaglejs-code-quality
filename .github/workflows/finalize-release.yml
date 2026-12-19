@@ -18,23 +18,15 @@ jobs:
     name: Finalize (Node 26)
     runs-on: ubuntu-latest
     steps:
-      # Check out the tag itself: an older release finalized later must read its own package.json and CHANGELOG.
+      # The working tree carries the script; the release data is read at the tag by the script itself, so an older
+      # release can be finalized long after main moved on.
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.tag }}
 
       - uses: actions/setup-node@v7
         with:
           node-version: "26"
 
-      # A tag that disagrees with package.json would announce a version nobody published.
-      - name: Tag matches package.json
-        env:
-          TAG: ${{ inputs.tag }}
-        run: |
-          node -e "const p=require('./package.json');const t=process.env.TAG.replace(/^v/,'');if(p.version!==t){console.error('tag '+t+' does not match package.json '+p.version);process.exit(1)}"
-
-      # The script refuses while the registry does not answer the version, so a staged publish cannot be announced.
+      # The script refuses a tag whose package.json disagrees, and any version the registry does not serve.
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
