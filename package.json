@@ -1,6 +1,6 @@
 {
   "name": "@demirkartal/eaglejs-code-quality",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Strict TypeScript tsconfig base and shared ESLint flat config for Eagle JS/TS packages — the ESLint toolchain ships here, TypeScript stays in the consumer",
   "type": "module",
   "license": "MIT",

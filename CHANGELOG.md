@@ -5,7 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-19
+
+A patch: nothing a consumer runs changed shape. The shipped rules and `tsconfig/base.json` are byte-identical to
+`1.0.0`, `typescript-eslint` 8.75 → 8.76 is a newer build of the same generation that a fresh install resolves on
+its own, and the `typescript` peer window — so `TypeScript 7: CLOSED` — is unchanged.
 
 ### Added
 
@@ -24,6 +28,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Release policy rewritten** (`AGENTS.md`): the version now answers *what a consumer gets*, not how much moved
+  inside this repository. A dependency floor bump inside the same tool major is a **patch** (8.75 → 8.76 no longer
+  forces a minor); a new or changed `error`-level rule, a stricter tsconfig default or a removed/renamed
+  option/export is a **major**.
 - `typescript-eslint` floor raised `^8.75.0` → `^8.76.0` and a full `npm update` applied (2026-12-19). Verified:
   `npm run check:all` green on eslint 10.17.0 + typescript-eslint 8.76.0 + `@stylistic` 6.1.0, and the local
   factory linted `eaglemjs/src` (55 files, 0 errors, 0 warnings) with `tsc --noEmit` clean. typescript-eslint
